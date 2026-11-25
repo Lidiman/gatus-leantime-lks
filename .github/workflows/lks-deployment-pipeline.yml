@@ -1,0 +1,90 @@
+name: Deploy LKS Apps
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - 'leantime/**'
+      - 'gatus/**'
+      - '.github/workflows/lks-deployment-pipeline.yml'
+
+env:
+  AWS_REGION: us-east-1
+  ECR_REPOSITORY: lks-gatus
+  ECS_CLUSTER: lks-oss-cluster
+
+jobs:
+  # JOB 1: Deploy Leantime (Tanpa Build Image, langsung Deploy Task Def)
+  deploy-leantime:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Deploy Leantime to ECS
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v1
+        with:
+          task-definition: leantime/task-definition.json
+          service: leantime-service
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true
+
+  # JOB 2: Build & Deploy Gatus (Build Image -> Push ECR -> Deploy Task Def)
+  build-deploy-gatus:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v1
+
+      - name: Build, tag, and push image to Amazon ECR
+        id: build-image
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }} # Menggunakan commit SHA sebagai tag unik
+        run: |
+          # Masuk ke folder gatus untuk build
+          cd gatus
+          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG -t $ECR_REGISTRY/$ECR_REPOSITORY:latest .
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
+          echo "image=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" >> $GITHUB_OUTPUT
+
+      - name: Render Amazon ECS task definition for Gatus
+        id: render-gatus-task
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: gatus/task-definition.json
+          container-name: gatus-app
+          image: ${{ steps.build-image.outputs.image }}
+          # Di sini kita suntikkan variabel rahasia ke dalam container
+          environment-variables: |
+            ALB_ENDPOINT=${{ secrets.ALB_ENDPOINT }}
+            TOKEN=${{ secrets.TOKEN }}
+
+      - name: Deploy Gatus to ECS
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v1
+        with:
+          task-definition: ${{ steps.render-gatus-task.outputs.task-definition }}
+          service: gatus-service
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true

@@ -1,0 +1,74 @@
+{
+    "family": "lks-leantime-app",
+    "networkMode": "awsvpc",
+    "requiresCompatibilities": ["FARGATE"],
+    "cpu": "1024",
+    "memory": "2048",
+    "executionRoleArn": "arn:aws:iam::<AWS_ACCOUNT_ID>:role/LabRole",
+    "taskRoleArn": "arn:aws:iam::<AWS_ACCOUNT_ID>:role/LabRole",
+    "containerDefinitions": [
+        {
+            "name": "leantime-app",
+            "image": "leantime/leantime:latest",
+            "portMappings": [
+                {
+                    "containerPort": 8080,
+                    "hostPort": 8080,
+                    "protocol": "tcp"
+                }
+            ],
+            "logConfiguration": {
+                "logDriver": "awslogs",
+                "options": {
+                    "awslogs-group": "/ecs/lks/leantime-app",
+                    "awslogs-region": "us-east-1",
+                    "awslogs-stream-prefix": "ecs"
+                }
+            },
+            "environment": [
+                { "name": "LEANTIME_APP_PORT", "value": "8080" },
+                { "name": "LEANTIME_SITENAME", "value": "LKS Leantime" },
+                { "name": "LEANTIME_DEFAULT_TIMEZONE", "value": "Asia/Jakarta" },
+                { "name": "LEANTIME_DEBUG", "value": "0" }
+            ],
+            "secrets": [
+                { "name": "LEANTIME_DB_HOST", "valueFrom": "arn:aws:ssm:us-east-1:<AWS_ACCOUNT_ID>:parameter/lks/db/host" },
+                { "name": "LEANTIME_DB_USER", "valueFrom": "arn:aws:ssm:us-east-1:<AWS_ACCOUNT_ID>:parameter/lks/db/username" },
+                { "name": "LEANTIME_DB_PASSWORD", "valueFrom": "arn:aws:ssm:us-east-1:<AWS_ACCOUNT_ID>:parameter/lks/db/password" },
+                { "name": "LEANTIME_DB_DATABASE", "valueFrom": "arn:aws:ssm:us-east-1:<AWS_ACCOUNT_ID>:parameter/lks/db/name" },
+                { "name": "LEANTIME_DB_PORT", "valueFrom": "arn:aws:ssm:us-east-1:<AWS_ACCOUNT_ID>:parameter/lks/db/port" }
+            ],
+            "mountPoints": [
+                { "sourceVolume": "lks-efs-public-files", "containerPath": "/var/www/html/public/userfiles" },
+                { "sourceVolume": "lks-efs-userfiles", "containerPath": "/var/www/html/userfiles" },
+                { "sourceVolume": "lks-efs-plugins", "containerPath": "/var/www/html/app/Plugins" }
+            ]
+        }
+    ],
+    "volumes": [
+        {
+            "name": "lks-efs-public-files",
+            "efsVolumeConfiguration": {
+                "fileSystemId": "<EFS_FILE_SYSTEM_ID>",
+                "transitEncryption": "ENABLED",
+                "authorizationConfig": { "accessPointId": "<ACCESS_POINT_ID_PUBLIC_FILES>", "iam": "ENABLED" }
+            }
+        },
+        {
+            "name": "lks-efs-userfiles",
+            "efsVolumeConfiguration": {
+                "fileSystemId": "<EFS_FILE_SYSTEM_ID>",
+                "transitEncryption": "ENABLED",
+                "authorizationConfig": { "accessPointId": "<ACCESS_POINT_ID_USERFILES>", "iam": "ENABLED" }
+            }
+        },
+        {
+            "name": "lks-efs-plugins",
+            "efsVolumeConfiguration": {
+                "fileSystemId": "<EFS_FILE_SYSTEM_ID>",
+                "transitEncryption": "ENABLED",
+                "authorizationConfig": { "accessPointId": "<ACCESS_POINT_ID_PLUGINS>", "iam": "ENABLED" }
+            }
+        }
+    ]
+}
