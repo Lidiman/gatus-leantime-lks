@@ -60,9 +60,8 @@ jobs:
         id: build-image
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-          IMAGE_TAG: ${{ github.sha }} # Menggunakan commit SHA sebagai tag unik
+          IMAGE_TAG: ${{ github.sha }}
         run: |
-          # Masuk ke folder gatus untuk build
           cd gatus
           docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG -t $ECR_REGISTRY/$ECR_REPOSITORY:latest .
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
@@ -76,7 +75,6 @@ jobs:
           task-definition: gatus/task-definition.json
           container-name: gatus-app
           image: ${{ steps.build-image.outputs.image }}
-          # Di sini kita suntikkan variabel rahasia ke dalam container
           environment-variables: |
             ALB_ENDPOINT=${{ secrets.ALB_ENDPOINT }}
             TOKEN=${{ secrets.TOKEN }}

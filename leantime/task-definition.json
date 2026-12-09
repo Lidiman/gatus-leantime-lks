@@ -4,8 +4,8 @@
     "requiresCompatibilities": ["FARGATE"],
     "cpu": "1024",
     "memory": "2048",
-    "executionRoleArn": "arn:aws:iam::<AWS_ACCOUNT_ID>:role/LabRole",
-    "taskRoleArn": "arn:aws:iam::<AWS_ACCOUNT_ID>:role/LabRole",
+    "executionRoleArn": "arn:aws:iam::880132682521:role/LabRole",
+    "taskRoleArn": "arn:aws:iam::880132682521:role/LabRole",
     "containerDefinitions": [
         {
             "name": "leantime-app",
@@ -26,22 +26,23 @@
                 }
             },
             "environment": [
+                { "name": "LEANTIME_APP_URL", "value": "http://lks-oss-lb-1944874248.us-east-1.elb.amazonaws.com" },
                 { "name": "LEANTIME_APP_PORT", "value": "8080" },
                 { "name": "LEANTIME_SITENAME", "value": "LKS Leantime" },
                 { "name": "LEANTIME_DEFAULT_TIMEZONE", "value": "Asia/Jakarta" },
                 { "name": "LEANTIME_DEBUG", "value": "0" }
             ],
             "secrets": [
-                { "name": "LEANTIME_DB_HOST", "valueFrom": "arn:aws:ssm:us-east-1:<AWS_ACCOUNT_ID>:parameter/lks/db/host" },
-                { "name": "LEANTIME_DB_USER", "valueFrom": "arn:aws:ssm:us-east-1:<AWS_ACCOUNT_ID>:parameter/lks/db/username" },
-                { "name": "LEANTIME_DB_PASSWORD", "valueFrom": "arn:aws:ssm:us-east-1:<AWS_ACCOUNT_ID>:parameter/lks/db/password" },
-                { "name": "LEANTIME_DB_DATABASE", "valueFrom": "arn:aws:ssm:us-east-1:<AWS_ACCOUNT_ID>:parameter/lks/db/name" },
-                { "name": "LEANTIME_DB_PORT", "valueFrom": "arn:aws:ssm:us-east-1:<AWS_ACCOUNT_ID>:parameter/lks/db/port" }
+                { "name": "LEANTIME_DB_HOST", "valueFrom": "arn:aws:ssm:us-east-1:880132682521:parameter/lks/db/host" },
+                { "name": "LEANTIME_DB_USER", "valueFrom": "arn:aws:ssm:us-east-1:880132682521:parameter/lks/db/username" },
+                { "name": "LEANTIME_DB_PASSWORD", "valueFrom": "arn:aws:ssm:us-east-1:880132682521:parameter/lks/db/password" },
+                { "name": "LEANTIME_DB_DATABASE", "valueFrom": "arn:aws:ssm:us-east-1:880132682521:parameter/lks/db/name" },
+                { "name": "LEANTIME_DB_PORT", "valueFrom": "arn:aws:ssm:us-east-1:880132682521:parameter/lks/db/port" }
             ],
             "mountPoints": [
-                { "sourceVolume": "lks-efs-public-files", "containerPath": "/var/www/html/public/userfiles" },
-                { "sourceVolume": "lks-efs-userfiles", "containerPath": "/var/www/html/userfiles" },
-                { "sourceVolume": "lks-efs-plugins", "containerPath": "/var/www/html/app/Plugins" }
+                { "sourceVolume": "lks-efs-public-files", "containerPath": "/var/www/html/public/userfiles", "readOnly": false },
+                { "sourceVolume": "lks-efs-userfiles", "containerPath": "/var/www/html/userfiles", "readOnly": false },
+                { "sourceVolume": "lks-efs-plugins", "containerPath": "/var/www/html/app/Plugins", "readOnly": false }
             ]
         }
     ],
@@ -49,25 +50,25 @@
         {
             "name": "lks-efs-public-files",
             "efsVolumeConfiguration": {
-                "fileSystemId": "<EFS_FILE_SYSTEM_ID>",
+                "fileSystemId": "fs-0e441e56dab6ddaac",
                 "transitEncryption": "ENABLED",
-                "authorizationConfig": { "accessPointId": "<ACCESS_POINT_ID_PUBLIC_FILES>", "iam": "ENABLED" }
+                "authorizationConfig": { "accessPointId": "fsap-0fa7b9490ab175741", "iam": "ENABLED" }
             }
         },
         {
             "name": "lks-efs-userfiles",
             "efsVolumeConfiguration": {
-                "fileSystemId": "<EFS_FILE_SYSTEM_ID>",
+                "fileSystemId": "fs-0e441e56dab6ddaac",
                 "transitEncryption": "ENABLED",
-                "authorizationConfig": { "accessPointId": "<ACCESS_POINT_ID_USERFILES>", "iam": "ENABLED" }
+                "authorizationConfig": { "accessPointId": "fsap-0f6820aeacbb99b2e", "iam": "ENABLED" }
             }
         },
         {
             "name": "lks-efs-plugins",
             "efsVolumeConfiguration": {
-                "fileSystemId": "<EFS_FILE_SYSTEM_ID>",
+                "fileSystemId": "fs-0e441e56dab6ddaac",
                 "transitEncryption": "ENABLED",
-                "authorizationConfig": { "accessPointId": "<ACCESS_POINT_ID_PLUGINS>", "iam": "ENABLED" }
+                "authorizationConfig": { "accessPointId": "fsap-065576ca020817300", "iam": "ENABLED" }
             }
         }
     ]

@@ -1,24 +1,24 @@
 alerting:
   github:
     token: "${TOKEN}"
-    repository: "<GITHUB_USERNAME>/<REPO_NAME>" # Ganti dengan username/nama-repo github kamu
+    repository: "Lidiman/gatus-leantime-lks"
     default-alert:
       enabled: true
-      failure-threshold: 3 # Gagal 3 kali berturut-turut memicu alert
-      success-threshold: 5 # Berhasil 5 kali berturut-turut menyelesaikan alert
-      send-on-resolved: true # Menutup issue secara otomatis saat resolve
+      failure-threshold: 3
+      success-threshold: 5
+      send-on-resolved: true
 
 endpoints:
-  - name: "LKS Leantime App" # Endpoint 1: Leantime
-    url: "http://${ALB_ENDPOINT}" # URL Load Balancer
+  - name: "LKS Leantime App"
+    url: "http://${ALB_ENDPOINT}"
     interval: 30s
     conditions:
       - "[STATUS] == 200"
       - "[RESPONSE_TIME] < 300"
 
-  - name: "LKS Gatus App" # Endpoint 2: Gatus (Diri sendiri)
-    url: "http://${ALB_ENDPOINT}:8080" # Port Gatus di 8080
-    interval: 1m # 1 menit
+  - name: "LKS Gatus App"
+    url: "http://${ALB_ENDPOINT}:8080"
+    interval: 1m
     conditions:
       - "[STATUS] == 200"
       - "[RESPONSE_TIME] < 500"

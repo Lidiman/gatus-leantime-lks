@@ -6,12 +6,12 @@
     ],
     "cpu": "512",
     "memory": "1024",
-    "executionRoleArn": "arn:aws:iam::<AWS_ACCOUNT_ID>:role/LabRole",
-    "taskRoleArn": "arn:aws:iam::<AWS_ACCOUNT_ID>:role/LabRole",
+    "executionRoleArn": "arn:aws:iam::880132682521:role/LabRole",
+    "taskRoleArn": "arn:aws:iam::880132682521:role/LabRole",
     "containerDefinitions": [
         {
             "name": "gatus-app",
-            "image": "<AWS_ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/lks-gatus:latest",
+            "image": "880132682521.dkr.ecr.us-east-1.amazonaws.com/lks-gatus:latest",
             "portMappings": [
                 {
                     "containerPort": 8080,
