@@ -26,18 +26,19 @@
                 }
             },
             "environment": [
-                { "name": "LEAN_APP_URL", "value": "http://lks-oss-lb-1944874248.us-east-1.elb.amazonaws.com" },
-                { "name": "LEAN_SITENAME", "value": "LKS Leantime" },
-                { "name": "LEAN_DEFAULT_TIMEZONE", "value": "Asia/Jakarta" },
-                { "name": "LEAN_DEBUG", "value": "0" },
-                { "name": "LEAN_SESSION_PASSWORD", "value": "LksCloudComputing2026SecretKey99" }
+                { "name": "LEANTIME_APP_URL", "value": "http://lks-oss-lb-1944874248.us-east-1.elb.amazonaws.com" },
+                { "name": "LEANTIME_APP_PORT", "value": "8080" },
+                { "name": "LEANTIME_SITENAME", "value": "LKS Leantime" },
+                { "name": "LEANTIME_DEFAULT_TIMEZONE", "value": "Asia/Jakarta" },
+                { "name": "LEANTIME_DEBUG", "value": "0" },
+                { "name": "DB_CONNECTION", "value": "mysql" }
             ],
             "secrets": [
-                { "name": "LEAN_DB_HOST", "valueFrom": "arn:aws:ssm:us-east-1:880132682521:parameter/lks/db/host" },
-                { "name": "LEAN_DB_USER", "valueFrom": "arn:aws:ssm:us-east-1:880132682521:parameter/lks/db/username" },
-                { "name": "LEAN_DB_PASSWORD", "valueFrom": "arn:aws:ssm:us-east-1:880132682521:parameter/lks/db/password" },
-                { "name": "LEAN_DB_DATABASE", "valueFrom": "arn:aws:ssm:us-east-1:880132682521:parameter/lks/db/name" },
-                { "name": "LEAN_DB_PORT", "valueFrom": "arn:aws:ssm:us-east-1:880132682521:parameter/lks/db/port" }
+                { "name": "DB_HOST", "valueFrom": "arn:aws:ssm:us-east-1:880132682521:parameter/lks/db/host" },
+                { "name": "DB_USER", "valueFrom": "arn:aws:ssm:us-east-1:880132682521:parameter/lks/db/username" },
+                { "name": "DB_PASSWORD", "valueFrom": "arn:aws:ssm:us-east-1:880132682521:parameter/lks/db/password" },
+                { "name": "DB_DATABASE", "valueFrom": "arn:aws:ssm:us-east-1:880132682521:parameter/lks/db/name" },
+                { "name": "DB_PORT", "valueFrom": "arn:aws:ssm:us-east-1:880132682521:parameter/lks/db/port" }
             ],
             "mountPoints": [
                 { "sourceVolume": "lks-efs-public-files", "containerPath": "/var/www/html/public/userfiles", "readOnly": false },
